@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src https://ntfy.sh; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Authenticator – QR-Code scannen</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/jsQR.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>QR-Code scannen</h1>
+  <p class="sub">für den Authenticator auf deiner Amazfit-Uhr</p>
+</header>
+
+<main>
+  <section id="missing" class="card hidden">
+    <h2>Bitte aus der Zepp App öffnen</h2>
+    <p>Diese Seite funktioniert nur über den Button „QR-Code scannen“ in den Einstellungen des Authenticators.
+      Nur dann kennt sie den Schlüssel, mit dem die Konten verschlüsselt übertragen werden.</p>
+  </section>
+
+  <section id="scanner" class="hidden">
+    <div class="viewer">
+      <video id="video" playsinline muted></video>
+      <div class="frame"></div>
+      <p id="camera-hint" class="viewer-hint">Kamera ist aus</p>
+    </div>
+    <div class="buttons">
+      <button id="camera" class="primary">Kamera starten</button>
+      <label class="button">Bild wählen<input id="file" class="visually-hidden" type="file" accept="image/*"></label>
+    </div>
+    <p class="hint">Halte die Kamera auf den QR-Code des Dienstes oder wähle einen Screenshot davon.
+      Auch der Export-QR-Code des Google Authenticator funktioniert.</p>
+
+    <div id="status" class="status hidden"></div>
+
+    <section id="done" class="card hidden">
+      <h2>Übertragen</h2>
+      <ul id="list"></ul>
+      <p class="hint">Wechsle jetzt zurück in die Zepp App. Die Konten erscheinen dort automatisch.
+        Du kannst auch weitere QR-Codes scannen.</p>
+      <p class="hint">Hast du einen Screenshot verwendet, lösche ihn danach aus deinen Fotos.</p>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <p>Alles passiert auf deinem Gerät. Übertragen wird nur verschlüsselt, den Schlüssel kennt nur deine Zepp App.</p>
+</footer>
+<canvas id="canvas" hidden></canvas>
+</body>
+</html>
