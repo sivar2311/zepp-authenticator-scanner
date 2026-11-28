@@ -102,11 +102,6 @@ export async function decodeImage(img) {
   return null
 }
 
-// Für die Live-Kamera: schnell, ein Versuch pro Bild
-export function decodeFrame(video) {
-  return withJsqr(pixels(video, video.videoWidth, video.videoHeight, 800).data)
-}
-
 // ZXing schon im Hintergrund laden, damit das erste Foto nicht warten muss
 export function preload() {
   zxing()

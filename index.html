@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self' https://ntfy.sh; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://ntfy.sh; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Authenticator – QR-Code scannen</title>
+<title>Authenticator – QR-Code einlesen</title>
 <link rel="stylesheet" href="style.css">
 <script src="vendor/jsQR.js"></script>
 <script src="vendor/zxing-reader.js"></script>
@@ -13,51 +13,35 @@
 </head>
 <body>
 <header>
-  <h1>QR-Code scannen</h1>
+  <h1>QR-Code einlesen</h1>
   <p class="sub">für den Authenticator auf deiner Amazfit-Uhr</p>
 </header>
 
 <main>
   <section id="missing" class="card hidden">
     <h2>Bitte aus der Zepp App öffnen</h2>
-    <p>Diese Seite funktioniert nur über den Button „QR-Code scannen“ in den Einstellungen des Authenticators.
+    <p>Diese Seite funktioniert nur über den Button „QR-Code einlesen“ in den Einstellungen des Authenticators.
       Nur dann kennt sie den Schlüssel, mit dem die Konten verschlüsselt übertragen werden.</p>
   </section>
 
   <section id="scanner" class="hidden">
-    <div class="buttons stacked">
-      <label class="button primary big">📷&nbsp; Foto vom QR-Code aufnehmen
-        <input id="photo" class="visually-hidden" type="file" accept="image/*" capture="environment"></label>
-      <label class="button">🖼&nbsp; Screenshot oder Bild wählen
-        <input id="file" class="visually-hidden" type="file" accept="image/*"></label>
-    </div>
-    <p class="hint">Fotografiere den QR-Code des Dienstes möglichst formatfüllend, oder wähle einen Screenshot davon.
-      Auch der Export-QR-Code des Google Authenticator funktioniert.</p>
-
-    <div id="live" class="hidden">
-      <div class="viewer">
-        <video id="video" playsinline muted class="hidden"></video>
-        <div class="frame"></div>
-        <p id="camera-hint" class="viewer-hint">Live-Kamera ist aus</p>
-      </div>
-      <button id="camera" class="secondary">Live-Kamera starten</button>
-    </div>
+    <label class="button primary big">🖼&nbsp; Foto oder Screenshot wählen
+      <input id="file" class="visually-hidden" type="file" accept="image/*"></label>
+    <ol class="steps">
+      <li>QR-Code des Dienstes mit der Kamera-App fotografieren – auch schräg, oder einen Screenshot machen</li>
+      <li>Hier das Foto auswählen</li>
+      <li>Das Konto wird erkannt, verschlüsselt übertragen und die App kehrt automatisch zur Übersicht zurück</li>
+    </ol>
+    <p class="hint">Auch der Export-QR-Code des Google Authenticator funktioniert.</p>
 
     <div id="status" class="status hidden"></div>
-
-    <section id="done" class="card hidden">
-      <h2>Übertragen</h2>
-      <ul id="list"></ul>
-      <p class="hint">Wechsle jetzt zurück in die Einstellungen. Die Konten erscheinen dort automatisch,
-        sonst tippe auf „Gescannte Konten abholen“. Du kannst auch weitere QR-Codes scannen.</p>
-      <p class="hint">Hast du einen Screenshot verwendet, lösche ihn danach aus deinen Fotos.</p>
-    </section>
+    <p id="back-hint" class="hint hidden">Falls die Übersicht nicht von selbst erscheint, tippe oben links auf den Zurück-Pfeil.</p>
   </section>
 </main>
 
 <footer>
-  <p>Alles passiert auf deinem Gerät. Übertragen wird nur verschlüsselt, den Schlüssel kennt nur deine Zepp App.</p>
+  <p>Alles passiert auf deinem Gerät. Übertragen wird nur verschlüsselt, den Schlüssel kennt nur deine Zepp App.
+    Hast du einen Screenshot verwendet, lösche ihn danach aus deinen Fotos.</p>
 </footer>
-<canvas id="canvas" hidden></canvas>
 </body>
 </html>

@@ -2,7 +2,9 @@
 
 Scanner-Webseite für den TOTP-Authenticator auf Amazfit-Uhren (Zepp OS).
 Sie wird aus den Einstellungen der App in der Zepp App geöffnet, liest den QR-Code eines
-Dienstes (Kamera oder Screenshot) und überträgt das Konto verschlüsselt an die Zepp App.
+Dienstes aus einem Foto oder Screenshot und überträgt das Konto verschlüsselt an die Zepp App.
+Danach kehrt sie automatisch zur Einstellungsseite zurück. (Eine Live-Kamera gibt es nicht:
+Der eingebettete Browser der Zepp App gibt die Kamera nicht frei.)
 
 **Diese Seite wird automatisch aus dem Ordner `scanner/` des App-Projekts erzeugt
 (`node tools/build-scanner.mjs`). Änderungen bitte dort machen.**
@@ -28,5 +30,6 @@ HMAC-SHA256 als Schlüsselableitung, als Schlüsselstrom im Zähler-Modus und al
     schräg fotografierte, gedrehte und unscharfe QR-Codes; die WASM-Datei wird von dieser Seite geladen, nicht vom CDN
   - [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0) als Rückfall
   - Zuerst wird der eingebaute `BarcodeDetector` des Browsers versucht, falls vorhanden.
-- Content-Security-Policy: Skripte und WASM nur von dieser Seite, Verbindungen nur zu dieser Seite und `https://ntfy.sh`.
+- Content-Security-Policy: Skripte und WASM nur von dieser Seite, Verbindungen nur zu dieser Seite und `https://ntfy.sh`,
+  kein Kamerazugriff.
 - QR-Inhalte werden nur als Text angezeigt, nie als HTML.
