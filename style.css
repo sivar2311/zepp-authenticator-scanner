@@ -34,12 +34,16 @@ main { padding: 16px; max-width: 520px; margin: 0 auto; }
 .frame { position: absolute; inset: 18%; border: 3px solid rgba(34, 211, 238, 0.9); border-radius: 18px; pointer-events: none; }
 .viewer-hint { position: absolute; inset: auto 0 12px; text-align: center; color: #cbd5e1; font-size: 14px; margin: 0; }
 
-.buttons { display: flex; gap: 10px; margin-top: 14px; }
+.buttons { display: flex; gap: 10px; margin-top: 4px; }
+.buttons.stacked { flex-direction: column; }
 button, .button {
-  flex: 1; display: block; text-align: center; border: none; border-radius: 12px; padding: 14px;
+  flex: 1; display: block; width: 100%; text-align: center; border: none; border-radius: 12px; padding: 14px;
   font: inherit; font-size: 16px; font-weight: 600; background: var(--accent-soft); color: var(--accent); cursor: pointer;
 }
-button.primary { background: var(--accent); color: #fff; }
+.button.primary { background: var(--accent); color: #fff; }
+.button.big { padding: 20px 14px; font-size: 18px; }
+button.secondary { margin-top: 10px; background: #fff; color: var(--text); border: 1px solid var(--line); }
+#live { margin-top: 18px; }
 
 .status { margin-top: 14px; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
 .status.ok { background: var(--ok-soft); color: var(--ok); }

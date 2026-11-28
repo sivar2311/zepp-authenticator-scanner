@@ -67,40 +67,55 @@ async function handle(text) {
   let msg = names.length === 1 ? names[0] + ' übertragen' : names.length + ' Konten übertragen'
   if (parsed.skipped.length) msg += ' – nicht unterstützt: ' + parsed.skipped.join(', ')
   status('ok', msg + '. Zurück zur Zepp App wechseln.')
-  if (navigator.vibrate) navigator.vibrate(80)
 }
 
-// QR-Code im Canvas suchen; kleiner rechnen, damit große Fotos schnell gehen
-function decode(source, width, height) {
+// QR-Code in einem Ausschnitt (sx, sy, sw, sh) suchen; auf höchstens max Pixel rechnen
+function decode(source, sx, sy, sw, sh, max) {
   const canvas = $('canvas')
-  const scale = Math.min(1, 1200 / Math.max(width, height))
-  canvas.width = Math.round(width * scale)
-  canvas.height = Math.round(height * scale)
+  const scale = Math.min(1, max / Math.max(sw, sh))
+  canvas.width = Math.round(sw * scale)
+  canvas.height = Math.round(sh * scale)
   const g = canvas.getContext('2d', { willReadFrequently: true })
-  g.drawImage(source, 0, 0, canvas.width, canvas.height)
+  g.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
   const img = g.getImageData(0, 0, canvas.width, canvas.height)
   const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' })
   return code ? code.data : null
 }
 
+// Fotos: ganzes Bild, dann vergrößerte Ausschnitte aus der Mitte (QR-Code ist im Foto oft klein)
+function decodeImage(img) {
+  const w = img.naturalWidth
+  const h = img.naturalHeight
+  for (const part of [1, 0.6, 0.4]) {
+    const sw = w * part
+    const sh = h * part
+    const text = decode(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 1600)
+    if (text) return text
+  }
+  return null
+}
+
+// Live-Kamera nur als Zusatz: In der Zepp App ist sie gesperrt, in Safari geht sie
 let stream = null
 async function startCamera() {
   if (stream) return stopCamera()
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
   } catch (e) {
-    status('err', 'Kamera nicht verfügbar (' + e.name + '). Nutze „Bild wählen“ mit einem Screenshot.')
+    $('live').classList.add('hidden')
+    status('err', 'Live-Kamera ist hier nicht erlaubt. Nutze „Foto vom QR-Code aufnehmen“.')
     return
   }
   const video = $('video')
   video.srcObject = stream
+  video.classList.remove('hidden')
   await video.play()
-  $('camera').textContent = 'Kamera stoppen'
+  $('camera').textContent = 'Live-Kamera stoppen'
   $('camera-hint').textContent = 'QR-Code in den Rahmen halten'
   const tick = () => {
     if (!stream) return
     if (video.readyState >= 2) {
-      const text = decode(video, video.videoWidth, video.videoHeight)
+      const text = decode(video, 0, 0, video.videoWidth, video.videoHeight, 1200)
       if (text) handle(text)
     }
     setTimeout(tick, 250)
@@ -112,11 +127,13 @@ function stopCamera() {
   if (stream) stream.getTracks().forEach((t) => t.stop())
   stream = null
   $('video').srcObject = null
-  $('camera').textContent = 'Kamera starten'
-  $('camera-hint').textContent = 'Kamera ist aus'
+  $('video').classList.add('hidden')
+  $('camera').textContent = 'Live-Kamera starten'
+  $('camera-hint').textContent = 'Live-Kamera ist aus'
 }
 
-async function fromFile(file) {
+async function fromFile(input) {
+  const file = input.files[0]
   if (!file) return
   status('busy', 'Bild wird gelesen …')
   const url = URL.createObjectURL(file)
@@ -128,14 +145,14 @@ async function fromFile(file) {
       i.onerror = reject
       i.src = url
     })
-    const text = decode(img, img.naturalWidth, img.naturalHeight)
+    const text = decodeImage(img)
     if (text) await handle(text)
-    else status('err', 'Im Bild wurde kein QR-Code gefunden. Schneide den Screenshot auf den QR-Code zu und versuche es erneut.')
+    else status('err', 'Kein QR-Code erkannt. Fotografiere ihn näher und gerade von vorn, oder schneide den Screenshot zu.')
   } catch (e) {
     status('err', 'Bild konnte nicht gelesen werden.')
   } finally {
     URL.revokeObjectURL(url)
-    $('file').value = ''
+    input.value = ''
   }
 }
 
@@ -143,7 +160,11 @@ if (!session) {
   $('missing').classList.remove('hidden')
 } else {
   $('scanner').classList.remove('hidden')
-  $('camera').addEventListener('click', startCamera)
-  $('file').addEventListener('change', (e) => fromFile(e.target.files[0]))
+  $('photo').addEventListener('change', (e) => fromFile(e.target))
+  $('file').addEventListener('change', (e) => fromFile(e.target))
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    $('live').classList.remove('hidden')
+    $('camera').addEventListener('click', startCamera)
+  }
   document.addEventListener('visibilitychange', () => document.hidden && stopCamera())
 }

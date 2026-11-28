@@ -24,25 +24,31 @@
   </section>
 
   <section id="scanner" class="hidden">
-    <div class="viewer">
-      <video id="video" playsinline muted></video>
-      <div class="frame"></div>
-      <p id="camera-hint" class="viewer-hint">Kamera ist aus</p>
+    <div class="buttons stacked">
+      <label class="button primary big">📷&nbsp; Foto vom QR-Code aufnehmen
+        <input id="photo" class="visually-hidden" type="file" accept="image/*" capture="environment"></label>
+      <label class="button">🖼&nbsp; Screenshot oder Bild wählen
+        <input id="file" class="visually-hidden" type="file" accept="image/*"></label>
     </div>
-    <div class="buttons">
-      <button id="camera" class="primary">Kamera starten</button>
-      <label class="button">Bild wählen<input id="file" class="visually-hidden" type="file" accept="image/*"></label>
-    </div>
-    <p class="hint">Halte die Kamera auf den QR-Code des Dienstes oder wähle einen Screenshot davon.
+    <p class="hint">Fotografiere den QR-Code des Dienstes möglichst formatfüllend, oder wähle einen Screenshot davon.
       Auch der Export-QR-Code des Google Authenticator funktioniert.</p>
+
+    <div id="live" class="hidden">
+      <div class="viewer">
+        <video id="video" playsinline muted class="hidden"></video>
+        <div class="frame"></div>
+        <p id="camera-hint" class="viewer-hint">Live-Kamera ist aus</p>
+      </div>
+      <button id="camera" class="secondary">Live-Kamera starten</button>
+    </div>
 
     <div id="status" class="status hidden"></div>
 
     <section id="done" class="card hidden">
       <h2>Übertragen</h2>
       <ul id="list"></ul>
-      <p class="hint">Wechsle jetzt zurück in die Zepp App. Die Konten erscheinen dort automatisch.
-        Du kannst auch weitere QR-Codes scannen.</p>
+      <p class="hint">Wechsle jetzt zurück in die Einstellungen. Die Konten erscheinen dort automatisch,
+        sonst tippe auf „Gescannte Konten abholen“. Du kannst auch weitere QR-Codes scannen.</p>
       <p class="hint">Hast du einen Screenshot verwendet, lösche ihn danach aus deinen Fotos.</p>
     </section>
   </section>
