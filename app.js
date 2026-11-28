@@ -2,6 +2,7 @@
 // Schlüssel und Briefkasten-Name kommen aus dem Teil der Adresse hinter '#', der nie an einen Server geht.
 import { parseInput } from './otp.js'
 import { seal, b64urlDecode, randomBytes } from './seal.js'
+import { decodeImage, decodeFrame, preload } from './decode.js'
 
 const NTFY = 'https://ntfy.sh'
 const $ = (id) => document.getElementById(id)
@@ -69,33 +70,7 @@ async function handle(text) {
   status('ok', msg + '. Zurück zur Zepp App wechseln.')
 }
 
-// QR-Code in einem Ausschnitt (sx, sy, sw, sh) suchen; auf höchstens max Pixel rechnen
-function decode(source, sx, sy, sw, sh, max) {
-  const canvas = $('canvas')
-  const scale = Math.min(1, max / Math.max(sw, sh))
-  canvas.width = Math.round(sw * scale)
-  canvas.height = Math.round(sh * scale)
-  const g = canvas.getContext('2d', { willReadFrequently: true })
-  g.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
-  const img = g.getImageData(0, 0, canvas.width, canvas.height)
-  const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' })
-  return code ? code.data : null
-}
-
-// Fotos: ganzes Bild, dann vergrößerte Ausschnitte aus der Mitte (QR-Code ist im Foto oft klein)
-function decodeImage(img) {
-  const w = img.naturalWidth
-  const h = img.naturalHeight
-  for (const part of [1, 0.6, 0.4]) {
-    const sw = w * part
-    const sh = h * part
-    const text = decode(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 1600)
-    if (text) return text
-  }
-  return null
-}
-
-// Live-Kamera nur als Zusatz: In der Zepp App ist sie gesperrt, in Safari geht sie
+// Live-Kamera nur als Zusatz: In der Zepp App ist sie gesperrt, im normalen Browser geht sie
 let stream = null
 async function startCamera() {
   if (stream) return stopCamera()
@@ -115,7 +90,7 @@ async function startCamera() {
   const tick = () => {
     if (!stream) return
     if (video.readyState >= 2) {
-      const text = decode(video, 0, 0, video.videoWidth, video.videoHeight, 1200)
+      const text = decodeFrame(video)
       if (text) handle(text)
     }
     setTimeout(tick, 250)
@@ -145,9 +120,13 @@ async function fromFile(input) {
       i.onerror = reject
       i.src = url
     })
-    const text = decodeImage(img)
-    if (text) await handle(text)
-    else status('err', 'Kein QR-Code erkannt. Fotografiere ihn näher und gerade von vorn, oder schneide den Screenshot zu.')
+    const found = await decodeImage(img)
+    if (found) {
+      console.log('QR-Code erkannt mit ' + found.via)
+      await handle(found.text)
+    } else {
+      status('err', 'Kein QR-Code erkannt. Fotografiere ihn näher und möglichst gerade, ohne Spiegelungen.')
+    }
   } catch (e) {
     status('err', 'Bild konnte nicht gelesen werden.')
   } finally {
@@ -160,6 +139,7 @@ if (!session) {
   $('missing').classList.remove('hidden')
 } else {
   $('scanner').classList.remove('hidden')
+  preload()
   $('photo').addEventListener('change', (e) => fromFile(e.target))
   $('file').addEventListener('change', (e) => fromFile(e.target))
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {

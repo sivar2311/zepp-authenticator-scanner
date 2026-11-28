@@ -23,6 +23,10 @@ HMAC-SHA256 als Schlüsselableitung, als Schlüsselstrom im Zähler-Modus und al
 
 ## Sicherheit
 
-- Keine Bibliotheken von fremden Servern; jsQR liegt im Repository (`vendor/`, Apache-2.0).
-- Content-Security-Policy: Skripte nur von dieser Seite, Verbindungen nur zu `https://ntfy.sh`.
+- Keine Bibliotheken von fremden Servern; alles liegt im Repository unter `vendor/`:
+  - [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.8 (MIT) mit ZXing-C++ (Apache-2.0) – erkennt auch
+    schräg fotografierte, gedrehte und unscharfe QR-Codes; die WASM-Datei wird von dieser Seite geladen, nicht vom CDN
+  - [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0) als Rückfall
+  - Zuerst wird der eingebaute `BarcodeDetector` des Browsers versucht, falls vorhanden.
+- Content-Security-Policy: Skripte und WASM nur von dieser Seite, Verbindungen nur zu dieser Seite und `https://ntfy.sh`.
 - QR-Inhalte werden nur als Text angezeigt, nie als HTML.
